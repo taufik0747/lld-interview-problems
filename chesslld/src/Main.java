@@ -29,7 +29,6 @@ public class Main {
         board.setPiece(from, rook);
         board.setPiece(to, pawn);
 
-        // Validate piece-specific movement
         if (!rook.canMove(board, from, to)) {
             throw new IllegalArgumentException(
                     "Invalid movement");
