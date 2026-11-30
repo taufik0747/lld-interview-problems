@@ -1,11 +1,25 @@
 import enums.VehicleSize;
 import model.*;
+import strategy.PricingStrategy;
+import strategy.HourlyPricingStrategy;
+import strategy.FlatRatePricingStrategy;
 
 import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
+
+        System.out.println("===== HOURLY PRICING STRATEGY =====");
+
+        testParkingLot(new HourlyPricingStrategy());
+
+        System.out.println("\n===== FLAT RATE PRICING STRATEGY =====");
+
+        testParkingLot(new FlatRatePricingStrategy());
+    }
+
+    private static void testParkingLot(PricingStrategy pricingStrategy) {
 
         // 1. Create parking spots for Floor 1
         ParkingSpot spot1 = new ParkingSpot("S1", VehicleSize.SMALL);
@@ -24,9 +38,11 @@ public class Main {
         ParkingFloor floor2 = new ParkingFloor(
                 "F2", List.of(spot4, spot5, spot6));
 
-        // 4. Create parking lot
+        // 4. Inject pricing strategy into ParkingLot
         ParkingLot parkingLot = new ParkingLot(
-                List.of(floor1, floor2));
+                List.of(floor1, floor2),
+                pricingStrategy
+        );
 
         // 5. Create vehicles
         Vehicle bike = new Bike("BIKE-101");
@@ -36,7 +52,7 @@ public class Main {
         Vehicle truck = new Truck("TRUCK-101");
 
         // 6. Park vehicles
-        System.out.println("===== VEHICLE ENTRY =====");
+        System.out.println("\n===== VEHICLE ENTRY =====");
 
         ParkingTicket bikeTicket = parkingLot.parkVehicle(bike);
         printTicket(bikeTicket);
@@ -106,14 +122,20 @@ public class Main {
 
         System.out.println("----------------------------");
         System.out.println("Ticket ID: " + ticket.getTicketId());
+
         System.out.println("Vehicle: "
                 + ticket.getVehicle().getVehicleNumber());
+
         System.out.println("Floor: " + ticket.getFloorId());
+
         System.out.println("Parking Spot: "
                 + ticket.getParkingSpot().getSpotId());
+
         System.out.println("Spot Size: "
                 + ticket.getParkingSpot().getSpotSize());
+
         System.out.println("Entry Time: " + ticket.getEntryTime());
+
         System.out.println("Ticket Status: "
                 + ticket.getTicketStatus());
     }
@@ -122,8 +144,12 @@ public class Main {
 
         System.out.println("----------------------------");
         System.out.println("Payment ID: " + payment.getPaymentId());
-        System.out.println("Ticket ID: " + payment.getTicketId());
+
+        System.out.println("Ticket ID: "
+                + payment.getTicketId());
+
         System.out.println("Amount: Rs. " + payment.getAmount());
+
         System.out.println("Payment Status: "
                 + payment.getPaymentStatus());
     }

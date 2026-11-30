@@ -1,14 +1,8 @@
 package model;
 
-import enums.VehicleSize;
+import strategy.PricingStrategy;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class ParkingLot {
 
@@ -16,8 +10,11 @@ public class ParkingLot {
 
     private final Map<String, ParkingTicket> activeTickets;
 
-    public ParkingLot(List<ParkingFloor> parkingFloors) {
+    private final PricingStrategy pricingStrategy;
+
+    public ParkingLot(List<ParkingFloor> parkingFloors, PricingStrategy pricingStrategy) {
         this.parkingFloors = new ArrayList<>(parkingFloors);
+        this.pricingStrategy = Objects.requireNonNull(pricingStrategy,"Pricing strategy cannot be null");
         this.activeTickets = new HashMap<>();
     }
 
@@ -50,22 +47,6 @@ public class ParkingLot {
                 "No compatible parking spot available");
     }
 
-    public int calculateParkingFee(ParkingTicket ticket){
-        LocalDateTime entryTime=ticket.getEntryTime();
-        LocalDateTime currentTime=LocalDateTime.now();
-        Duration duration = Duration.between(entryTime,currentTime);
-        long hours = duration.toHours();
-        if(duration.compareTo(Duration.ofHours(hours))>0) hours++;
-        VehicleSize spotSize= ticket.getParkingSpot()
-                                    .getSpotSize();
-        int hourlyRate = switch (spotSize){
-            case SMALL -> 20;
-            case MEDIUM -> 40;
-            case LARGE -> 80;
-        };
-        return Math.toIntExact(hours * hourlyRate);
-    }
-
     public Payment checkout(String ticketId) {
 
         ParkingTicket ticket = activeTickets.get(ticketId);
@@ -74,7 +55,7 @@ public class ParkingLot {
             throw new IllegalArgumentException("Invalid ticket");
         }
 
-        int amount = calculateParkingFee(ticket);
+        int amount = pricingStrategy.calculateFee(ticket);
 
         String paymentId = UUID.randomUUID().toString();
 
