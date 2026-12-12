@@ -5,6 +5,7 @@
       <module fileurl="file://$PROJECT_DIR$/chesslld/chesslld.iml" filepath="$PROJECT_DIR$/chesslld/chesslld.iml" />
       <module fileurl="file://$PROJECT_DIR$/.idea/lldforinterviews.iml" filepath="$PROJECT_DIR$/.idea/lldforinterviews.iml" />
       <module fileurl="file://$PROJECT_DIR$/parkingLotLLD/parkingLotLLD.iml" filepath="$PROJECT_DIR$/parkingLotLLD/parkingLotLLD.iml" />
+      <module fileurl="file://$PROJECT_DIR$/snakeGameLLD/snakeGameLLD.iml" filepath="$PROJECT_DIR$/snakeGameLLD/snakeGameLLD.iml" />
       <module fileurl="file://$PROJECT_DIR$/snakeLadderLLD/snakeLadderLLD.iml" filepath="$PROJECT_DIR$/snakeLadderLLD/snakeLadderLLD.iml" />
     </modules>
   </component>
