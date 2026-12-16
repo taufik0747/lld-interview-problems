@@ -16,27 +16,38 @@ public class Main {
         Card card =
                 new Card("CARD101", "1234", account);
 
-        ATM atm = new ATM("ATM101");
-
         BankService bankService =
                 new BankService();
 
         CashDispenser cashDispenser =
                 new SimpleCashDispenser(100000);
 
-        ATMService atmService =
-                new ATMService(atm, bankService, cashDispenser);
+        ATMService service =
+                new ATMService(bankService, cashDispenser);
 
-        atmService.insertCard(card);
+        ATM atm = new ATM("ATM101", service);
 
-        if (atmService.authenticate("1234")) {
+        System.out.println(atm.getStateName());
 
-            atmService.withdraw(5000);
+        atm.insertCard(card);
 
-            System.out.println(atmService.checkBalance());
-            System.out.println(cashDispenser.getAvailableCash());
+        System.out.println(atm.getStateName());
+
+        if (atm.authenticate("1234")) {
+
+            System.out.println(atm.getStateName());
+
+            System.out.println(
+                    "Balance: " + atm.checkBalance());
+
+            atm.withdraw(5000);
+
+            System.out.println(
+                    "Updated balance: " + atm.checkBalance());
         }
 
-        atmService.ejectCard();
+        atm.ejectCard();
+
+        System.out.println(atm.getStateName());
     }
 }

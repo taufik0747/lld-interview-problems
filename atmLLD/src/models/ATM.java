@@ -1,35 +1,57 @@
 package models;
 
-import enums.ATMState;
+import service.ATMService;
+import state.ATMState;
+import state.AuthenticatedState;
+import state.CardInsertedState;
+import state.IdleState;
+
+import java.util.Objects;
 
 public class ATM {
+
     private final String atmId;
+    private final ATMService service;
+
     private Card currentCard;
     private ATMState state;
 
-    public ATM(String atmId) {
+    public ATM(String atmId, ATMService service) {
+
         this.atmId = atmId;
-        this.state = ATMState.IDLE;
+        this.service = Objects.requireNonNull(service);
+        this.state = new IdleState();
     }
 
-    public String getAtmId() {
-        return atmId;
-    }
-
-    public ATMState getState() {
-        return state;
-    }
-
-    public Card getCurrentCard() {
-        return currentCard;
-    }
+    // Public operations
 
     public void insertCard(Card card) {
+        state.insertCard(this, card);
+    }
 
-        if (state != ATMState.IDLE) {
-            throw new IllegalStateException(
-                    "ATM is already occupied");
-        }
+    public boolean authenticate(String pin) {
+        return state.authenticate(this, pin);
+    }
+
+    public void withdraw(long amount) {
+        state.withdraw(this, amount);
+    }
+
+    public long checkBalance() {
+        return state.checkBalance(this);
+    }
+
+    public void changePin(String oldPin, String newPin) {
+        state.changePin(this, oldPin, newPin);
+    }
+
+    public void ejectCard() {
+        state.ejectCard(this);
+    }
+
+    // Internal state transitions
+
+    public void beginSession(Card card) {
 
         if (card == null) {
             throw new IllegalArgumentException(
@@ -37,28 +59,33 @@ public class ATM {
         }
 
         this.currentCard = card;
-        this.state = ATMState.CARD_INSERTED;
+        this.state = new CardInsertedState();
     }
 
     public void markAuthenticated() {
-
-        if (state != ATMState.CARD_INSERTED) {
-            throw new IllegalStateException(
-                    "No card available for authentication");
-        }
-
-        this.state = ATMState.AUTHENTICATED;
+        this.state = new AuthenticatedState();
     }
 
-    public void ejectCard() {
-
-        if (state == ATMState.IDLE) {
-            throw new IllegalStateException(
-                    "No card inserted");
-        }
-
+    public void endSession() {
         this.currentCard = null;
-        this.state = ATMState.IDLE;
+        this.state = new IdleState();
     }
 
+    // Internal getters
+
+    public Card getCurrentCard() {
+        return currentCard;
+    }
+
+    public ATMService getService() {
+        return service;
+    }
+
+    public String getStateName() {
+        return state.getClass().getSimpleName();
+    }
+
+    public String getAtmId() {
+        return atmId;
+    }
 }
